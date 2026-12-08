@@ -39,8 +39,11 @@ def task_class(
 
         task_manager = TaskManager()
 
-    res = task_manager.load(task_names)
-    res = res["tasks"]
+    # Load each name on its own: a changed group is listed next to its changed
+    # member tasks, and loading both in one call is refused as a duplicate.
+    res = {}
+    for name in task_names:
+        res.update(task_manager.load([name])["tasks"])
 
     return cast("list[ConfigurableTask]", res.values())
 

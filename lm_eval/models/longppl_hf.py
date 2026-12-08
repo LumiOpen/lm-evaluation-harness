@@ -47,6 +47,8 @@ from lm_eval.models.huggingface import HFLM
 
 
 if TYPE_CHECKING:
+    from typing_extensions import Self
+
     from lm_eval.api.instance import Instance
 
 eval_logger = logging.getLogger(__name__)
@@ -71,7 +73,7 @@ class RichLoglikelihood(float):
         *,
         losses: list[float] | None = None,
         offset_mapping: list[tuple[int, int]] | None = None,
-    ) -> RichLoglikelihood:
+    ) -> Self:
         obj = super().__new__(cls, value)
         obj.losses = losses
         obj.offset_mapping = offset_mapping

@@ -236,14 +236,20 @@ class TestLongPPLHFModelRejection:
                 dtype="float32",
             )
 
-    def test_slow_tokenizer_rejected(self):
-        """Slow tokenizer should raise NotImplementedError, not just warn."""
+    def test_slow_tokenizer_rejected(self, monkeypatch):
+        """A tokenizer without offset mapping (a slow one) is refused, not just
+        warned about. transformers 5 builds a fast tokenizer even when asked
+        for a slow one, so the loaded tokenizer is made to report itself slow.
+        """
+        from transformers import AutoTokenizer
+
         from lm_eval.models.longppl_hf import LongPPLHFModel
 
+        tokenizer_class = type(AutoTokenizer.from_pretrained("sshleifer/tiny-gpt2"))
+        monkeypatch.setattr(tokenizer_class, "is_fast", property(lambda self: False))
         with pytest.raises(NotImplementedError, match="fast.*tokenizer"):
             LongPPLHFModel(
                 pretrained="sshleifer/tiny-gpt2",
                 device="cpu",
                 dtype="float32",
-                use_fast_tokenizer=False,
             )
